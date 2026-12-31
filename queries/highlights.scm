@@ -146,7 +146,7 @@
 ; Comments
 ;--------------
 
-(comment) @comment
+[(comment) (unfinished_comment)] @comment
 
 (
  (comment)+ @comment.documentation

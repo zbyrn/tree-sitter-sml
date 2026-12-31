@@ -4281,6 +4281,10 @@
     {
       "type": "SYMBOL",
       "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "unfinished_comment"
     }
   ],
   "conflicts": [
@@ -4293,6 +4297,10 @@
     {
       "type": "SYMBOL",
       "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "unfinished_comment"
     }
   ],
   "inline": [
