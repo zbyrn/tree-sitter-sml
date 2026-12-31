@@ -635,3 +635,78 @@ val {sourceStream, errConsumer, interactive, sourceMap, anyErrors, ...} = source
           (identifier_expression
             (qualified_identifier
               (alphanum_identifier))))))))
+
+===================
+Layered pattern with op, constraint and nested binder
+===================
+
+fn op + : int as x as _ => x
+
+-----
+
+(source_file
+  (expression_declaration
+    (function_expression
+      (match
+        (rule
+          (layered_pattern
+            (constraint_pattern
+              (identifier_pattern
+                (qualified_identifier
+                  (symbolic_identifier)))
+              (qualified_type_identifier
+                (type_identifier
+                  (alphanum_identifier))))
+            (layered_pattern
+              (identifier_pattern
+                (qualified_identifier
+                  (alphanum_identifier)))
+              (wildcard)))
+          (atomic_application_expression
+            (identifier_expression
+              (qualified_identifier
+                (alphanum_identifier)))))))))
+
+===================
+Literal cannot bind a layered pattern
+:error
+===================
+
+fn 1 as x => x
+
+-----
+
+(source_file)
+
+===================
+Qualified identifier cannot bind a layered pattern
+:error
+===================
+
+fn A.x as y => y
+
+-----
+
+(source_file)
+
+===================
+Constrained wildcard cannot bind a layered pattern
+:error
+===================
+
+fn _ : int as x => x
+
+-----
+
+(source_file)
+
+===================
+Parenthesized identifier cannot bind a layered pattern
+:error
+===================
+
+fn (x) as y => y
+
+-----
+
+(source_file)

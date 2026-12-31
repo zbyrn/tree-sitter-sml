@@ -1577,6 +1577,58 @@
         ]
       }
     },
+    "_binder_vid": {
+      "type": "SYMBOL",
+      "name": "_identifier"
+    },
+    "_binder": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "op"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_binder_vid"
+          },
+          "named": true,
+          "value": "qualified_identifier"
+        }
+      ]
+    },
+    "_typed_binder": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_binder"
+          },
+          "named": true,
+          "value": "identifier_pattern"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_kw_colon"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_type"
+        }
+      ]
+    },
     "layered_pattern": {
       "type": "PREC_RIGHT",
       "value": 2,
@@ -1584,8 +1636,27 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "SYMBOL",
-            "name": "_pattern"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_binder"
+                },
+                "named": true,
+                "value": "identifier_pattern"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_typed_binder"
+                },
+                "named": true,
+                "value": "constraint_pattern"
+              }
+            ]
           },
           {
             "type": "STRING",
@@ -4290,6 +4361,10 @@
   "conflicts": [
     [
       "_where_equations"
+    ],
+    [
+      "qualified_identifier",
+      "_binder_vid"
     ]
   ],
   "precedences": [],

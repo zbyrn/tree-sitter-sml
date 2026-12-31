@@ -701,6 +701,10 @@
           "named": true
         },
         {
+          "type": "identifier_pattern",
+          "named": true
+        },
+        {
           "type": "qualified_type_identifier",
           "named": true
         },
@@ -1317,6 +1321,10 @@
       "types": [
         {
           "type": "_pattern",
+          "named": true
+        },
+        {
+          "type": "identifier_pattern",
           "named": true
         }
       ]
