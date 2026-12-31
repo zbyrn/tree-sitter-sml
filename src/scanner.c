@@ -7,7 +7,8 @@
 #include <wctype.h>
 
 enum TokenType {
-    COMMENT
+    COMMENT,
+    UNFINISHED_COMMENT
 };
 
 /* empty struct */
@@ -76,7 +77,8 @@ static inline bool scan_comment(StateT s, TSLexer *lexer)
         switch (lexer->lookahead) {
         case '\0':
             if (eof(lexer)) {
-                /* allowing unclosed comments */
+                /* Keep the rest of the buffer highlighted while editing. */
+                lexer->result_symbol = UNFINISHED_COMMENT;
                 return true;
             }
             /* NULL character in comments */
@@ -110,11 +112,8 @@ static inline bool scan_comment(StateT s, TSLexer *lexer)
 
 static inline bool scan(StateT s, TSLexer *lexer, const bool *valid_symbols)
 {
-    if (valid_symbols[COMMENT] && scan_comment(s, lexer)) {
-        return true;
-    }
-
-    return false;
+    return (valid_symbols[COMMENT] || valid_symbols[UNFINISHED_COMMENT]) &&
+           scan_comment(s, lexer) && valid_symbols[lexer->result_symbol];
 }
 
 /********************** Entry Points ************************/

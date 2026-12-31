@@ -49,11 +49,13 @@ module.exports = grammar({
 
   extras: $ => [
     /\s/,
-    $.comment
+    $.comment,
+    $.unfinished_comment
   ],
 
   externals: $ => [
-    $.comment
+    $.comment,
+    $.unfinished_comment
   ],
 
   supertypes: $ => [

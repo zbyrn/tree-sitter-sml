@@ -137,3 +137,50 @@ val _ = (op *)
               (identifier_expression
                 (qualified_identifier
                   (symbolic_identifier))))))))))
+
+==============================
+Unfinished comment
+==============================
+
+(*
+
+---
+
+(source_file
+  (unfinished_comment))
+
+==============================
+Outer comment remains open
+==============================
+
+val _ = 1 (* outer (* inner *)
+
+---
+
+(source_file
+  (value_declaration
+    (valbind
+      (lhs
+        (wildcard))
+      (rhs
+        (atomic_application_expression
+          (integer_literal)))))
+  (unfinished_comment))
+
+==============================
+Completed outer comment
+==============================
+
+val _ = 1 (* outer (* inner *) *)
+
+---
+
+(source_file
+  (value_declaration
+    (valbind
+      (lhs
+        (wildcard))
+      (rhs
+        (atomic_application_expression
+          (integer_literal)))))
+  (comment))
