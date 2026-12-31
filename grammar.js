@@ -106,7 +106,11 @@ module.exports = grammar({
     //       where type t1 = t2
     //         and type t3 = t4
     //         and type t5 = t6
-    [$._where_equations]
+    [$._where_equations],
+
+    // After "x : ty", only a following "as" distinguishes the binder
+    // of a layered pattern from an ordinary constrained pattern.
+    [$.qualified_identifier, $._binder_vid]
   ],
 
   word: $ => $._alphanum_identifier,
@@ -437,8 +441,22 @@ module.exports = grammar({
     // typed
     constraint_pattern: $ => prec(1, seq($._pattern, $._kw_colon, $._type)),
 
-    // layered
-    layered_pattern: $ => prec.right(2, seq($._pattern, "as", $._pattern)),
+    // The binder in [op] vid [: ty] as pat must be unqualified.
+    _binder_vid: $ => $._identifier,
+    _binder: $ => seq(
+      optional("op"), alias($._binder_vid, $.qualified_identifier)
+    ),
+    _typed_binder: $ => seq(
+      alias($._binder, $.identifier_pattern), $._kw_colon, $._type
+    ),
+    layered_pattern: $ => prec.right(2, seq(
+      choice(
+        alias($._binder, $.identifier_pattern),
+        alias($._typed_binder, $.constraint_pattern)
+      ),
+      "as",
+      $._pattern
+    )),
 
     // pat
     _pattern: $ => choice(
