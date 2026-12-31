@@ -1,0 +1,199 @@
+===================
+Parenthesized infix head
+===================
+
+fun (x + y) = x
+
+-----
+
+(source_file
+  (function_declaration
+    (fvalbind
+      (clause
+        (lhs
+          (parenthesized_pattern
+            (application_pattern
+              (identifier_pattern
+                (qualified_identifier
+                  (alphanum_identifier)))
+              (identifier_pattern
+                (qualified_identifier
+                  (symbolic_identifier)))
+              (identifier_pattern
+                (qualified_identifier
+                  (alphanum_identifier))))))
+        (rhs
+          (atomic_application_expression
+            (identifier_expression
+              (qualified_identifier
+                (alphanum_identifier)))))))))
+
+===================
+Parenthesized infix head with an argument
+===================
+
+fun (x + y) z = z
+
+-----
+
+(source_file
+  (function_declaration
+    (fvalbind
+      (clause
+        (lhs
+          (parenthesized_pattern
+            (application_pattern
+              (identifier_pattern
+                (qualified_identifier
+                  (alphanum_identifier)))
+              (identifier_pattern
+                (qualified_identifier
+                  (symbolic_identifier)))
+              (identifier_pattern
+                (qualified_identifier
+                  (alphanum_identifier)))))
+          (identifier_pattern
+            (qualified_identifier
+              (alphanum_identifier))))
+        (rhs
+          (atomic_application_expression
+            (identifier_expression
+              (qualified_identifier
+                (alphanum_identifier)))))))))
+
+===================
+Infix head with a symbolic operator starting with a delimiter
+===================
+
+infix 4 ===
+fun x === y = x
+
+-----
+
+(source_file
+  (infixl_declaration
+    (symbolic_identifier))
+  (function_declaration
+    (fvalbind
+      (clause
+        (lhs
+          (identifier_pattern
+            (qualified_identifier
+              (alphanum_identifier)))
+          (identifier_pattern
+            (qualified_identifier
+              (symbolic_identifier)))
+          (identifier_pattern
+            (qualified_identifier
+              (alphanum_identifier))))
+        (rhs
+          (atomic_application_expression
+            (identifier_expression
+              (qualified_identifier
+                (alphanum_identifier)))))))))
+
+===================
+Prefix op with tuple argument
+===================
+
+fun op + (x, y) = x
+
+-----
+
+(source_file
+  (function_declaration
+    (fvalbind
+      (clause
+        (lhs
+          (identifier_pattern
+            (qualified_identifier
+              (symbolic_identifier)))
+          (tuple_pattern
+            (identifier_pattern
+              (qualified_identifier
+                (alphanum_identifier)))
+            (identifier_pattern
+              (qualified_identifier
+                (alphanum_identifier)))))
+        (rhs
+          (atomic_application_expression
+            (identifier_expression
+              (qualified_identifier
+                (alphanum_identifier)))))))))
+
+===================
+Prefix argument missing
+:error
+===================
+
+fun f = ()
+
+-----
+
+(source_file)
+
+===================
+Typed prefix argument missing
+:error
+===================
+
+fun f : int = 1
+
+-----
+
+(source_file)
+
+===================
+Equality on the right cannot supply a missing argument
+:error
+===================
+
+fun f = x = y
+
+-----
+
+(source_file)
+
+===================
+Wildcard is not a clause head
+:error
+===================
+
+fun _ = ()
+
+-----
+
+(source_file)
+
+===================
+Unit is not a clause head
+:error
+===================
+
+fun () = ()
+
+-----
+
+(source_file)
+
+===================
+Parenthesized variable is not an infix head
+:error
+===================
+
+fun (f) = ()
+
+-----
+
+(source_file)
+
+===================
+Parenthesized prefix application is not an infix head
+:error
+===================
+
+fun (op <! (x, y)) = ()
+
+-----
+
+(source_file)
