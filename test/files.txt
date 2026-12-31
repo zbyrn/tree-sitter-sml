@@ -593,7 +593,6 @@ examples/mlton/regression/fail/datatype.1.sml
 examples/mlton/regression/fail/datatype.2.sml
 examples/mlton/regression/fail/datatype.3.sml
 examples/mlton/regression/fail/datatype.4.sml
-examples/mlton/regression/fail/dec.sml
 examples/mlton/regression/fail/duplicate-tyvar.sml
 examples/mlton/regression/fail/eqtype.1.sml
 examples/mlton/regression/fail/equal.sml
@@ -614,10 +613,7 @@ examples/mlton/regression/fail/functor-and.sml
 examples/mlton/regression/fail/functor-generative-equality.sml
 examples/mlton/regression/fail/functor.1.sml
 examples/mlton/regression/fail/infix.1.sml
-examples/mlton/regression/fail/infix.2.sml
-examples/mlton/regression/fail/infix.3.sml
 examples/mlton/regression/fail/infix.4.sml
-examples/mlton/regression/fail/infix.5.sml
 examples/mlton/regression/fail/infix.6.sml
 examples/mlton/regression/fail/it.1.sml
 examples/mlton/regression/fail/it.2.sml

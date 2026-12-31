@@ -13,6 +13,8 @@ const HEXNUM = /[0-9a-fA-F]+/;
 const FRAC   = /\.[0-9]+/;
 const EXPO   = /[eE]~?[0-9]+/;
 const IDA    = /[A-Za-z][A-Za-z'_0-9]*/;
+const ID_CHAR = /[!%&$#+\-\/:<>?@\\~`^|=*]/;
+const ARG_CHAR = /[!%&$#+\-\/<>?@\\~`^*]/;
 const IDS    = /[!%&$#+\-/:<>?@\\~`^|=*][!%&$#+\-/:<>?@\\~`^|=*]*/;
 /* NOTE: There are restrictions on where ASTERISKs and EQUALOPs can be used as
  * identifiers. Specifically, a single * and = cannot be used as tycons and a
@@ -110,7 +112,10 @@ module.exports = grammar({
 
     // After "x : ty", only a following "as" distinguishes the binder
     // of a layered pattern from an ordinary constrained pattern.
-    [$.qualified_identifier, $._binder_vid]
+    [$.qualified_identifier, $._binder_vid],
+
+    // "(p f q)" can be an infix head or an argument of an infix function.
+    [$._atomic_pattern, $._clause_infix_pattern]
   ],
 
   word: $ => $._alphanum_identifier,
@@ -419,9 +424,12 @@ module.exports = grammar({
 
     // atpat
     _atomic_pattern: $ => choice(
+      $._non_identifier_pattern,
+      $.identifier_pattern
+    ),
+    _non_identifier_pattern: $ => choice(
       $.wildcard,
       $.literal_pattern,
-      $.identifier_pattern,
       $.list_pattern,
       $.record_pattern,
       $.vector_pattern,
@@ -524,7 +532,39 @@ module.exports = grammar({
     _valbinds: $ => sep1("and", alias($._valbind, $.valbind)),
 
     function_declaration: $ => seq("fun", optional($.tyvarseq), $._fvalbinds),
-    _clause_arguments: $ => repeat1($._atomic_pattern),
+    // A prefix clause needs at least two atoms. A single parenthesized
+    // infix head is also legal. Resolving fixities still needs elaboration.
+    _clause_arguments: $ => choice(
+      seq(
+        $._atomic_pattern,
+        choice(
+          $._non_identifier_pattern,
+          alias($._argument_identifier, $.identifier_pattern)
+        ),
+        repeat($._atomic_pattern)
+      ),
+      alias($._clause_infix_head, $.parenthesized_pattern)
+    ),
+    _clause_infix_head: $ => parenthesize(
+      alias($._clause_infix_pattern, $.application_pattern)
+    ),
+    _clause_infix_pattern: $ => seq(
+      $._atomic_pattern, $.identifier_pattern, $._atomic_pattern
+    ),
+
+    // At the required second atom, context-sensitive lexing would otherwise
+    // consume a delimiter as an identifier, e.g. the first "=" in
+    // "fun f = x = y". Keep longer symbols such as "::" and "==" intact.
+    _argument_identifier: $ => choice(
+      seq("op", $.qualified_identifier),
+      alias($._argument_vid, $.qualified_identifier)
+    ),
+    _argument_vid: $ => choice(
+      alias($._alphanum_identifier, $.alphanum_identifier),
+      alias(token(choice(ARG_CHAR, seq(ID_CHAR, IDS))), $.symbolic_identifier),
+      seq(repeat1(seq($.structure_identifier, ".")), $._identifier)
+    ),
+
     clause: $ => prec.right(0, seq(
       alias($._clause_arguments, $.lhs),
       optional(seq($._kw_colon, field("return_type", $._type))),
